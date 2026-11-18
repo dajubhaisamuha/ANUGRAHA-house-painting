@@ -701,6 +701,7 @@ select.fi option{background:#fff}
 @keyframes spGlow{0%,100%{text-shadow:0 0 0 rgba(249,115,22,0)}50%{text-shadow:0 0 18px rgba(249,115,22,.55)}}
 @keyframes spTag{0%{opacity:0;letter-spacing:12px}100%{opacity:1;letter-spacing:4px}}
 #sp-type-text{background-size:200% auto}
+@keyframes qzSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#sp-type-text,#sp-type-wrap,#sp-en{animation:none!important;opacity:1}}
 
 
@@ -949,6 +950,7 @@ body{font-size:17.5px!important}
 
 <!-- RADIAL FAB -->
 <div class="rfab-overlay" id="rfab-overlay" onclick="closeRFab()"></div>
+<button id="quiz-fab" onclick="openQuiz()" title="प्रश्नोत्तरी" style="position:fixed;left:16px;bottom:calc(var(--nh) + 14px);width:54px;height:54px;border-radius:50%;background:#fff;border:2px solid #FDBA74;box-shadow:0 6px 16px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:150;padding:0"><svg width="34" height="34" viewBox="0 0 48 48" style="animation:qzSpin 6s linear infinite"><circle cx="24" cy="24" r="22" fill="#F97316"/><path d="M24 24 L24 2 A22 22 0 0 1 43 13 Z" fill="#2563EB"/><path d="M24 24 L43 13 A22 22 0 0 1 43 35 Z" fill="#16A34A"/><path d="M24 24 L43 35 A22 22 0 0 1 24 46 Z" fill="#FACC15"/><path d="M24 24 L24 46 A22 22 0 0 1 5 35 Z" fill="#EC4899"/><path d="M24 24 L5 35 A22 22 0 0 1 5 13 Z" fill="#7C3AED"/><path d="M24 24 L5 13 A22 22 0 0 1 24 2 Z" fill="#EF4444"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg></button>
 <div class="rfab-wrap" id="rfab-wrap">
   <div class="rfab-items" id="rfab-items">
     <div class="rfab-item" data-idx="0">
@@ -3810,7 +3812,7 @@ async function uploadWorkerPhoto(wid){
 }
 
 // ══ DASHBOARD SLIDES (recent payments / sites / expenses) ══
-function festival(){const d=todStr();if(d>='2026-11-15'&&d<='2026-11-18')return{key:'chhath',name:'छठ',emo:'🌅',title:'शुभ छठ!',sub:'🌅 सूर्य देवताको आशिर्वादले परिवारमा सुख, शान्ति र समृद्धि होस् 🙏',ico:'🌾'};if(d>='2026-11-04'&&d<='2026-11-12')return{key:'tihar',name:'तिहार',emo:'🪔',title:'शुभ तिहार!',sub:'🎆 दीप र रंगले जीवन उज्यालो होस्, सबैलाई तिहारको हार्दिक शुभकामना 🌼',ico:'🪔'};return null;}
+function festival(){const d=todStr();if(d>='2026-11-15'&&d<='2026-11-17')return{key:'chhath',name:'छठ',emo:'🌅',title:'शुभ छठ!',sub:'🌅 सूर्य देवताको आशिर्वादले परिवारमा सुख, शान्ति र समृद्धि होस् 🙏',ico:'🌾'};if(d>='2026-11-04'&&d<='2026-11-12')return{key:'tihar',name:'तिहार',emo:'🪔',title:'शुभ तिहार!',sub:'🎆 दीप र रंगले जीवन उज्यालो होस्, सबैलाई तिहारको हार्दिक शुभकामना 🌼',ico:'🪔'};return null;}
 function inTihar(){return festival()!==null;}
 async function buildDashSlides(){
   const el=document.getElementById('dash-banner');if(!el)return;
@@ -4222,6 +4224,159 @@ async function renderWorkerMonth(wid,wname){
 
 // Estimate: site change hook (materials are added with the search below, no extra load needed)
 function loadEstMaterials(){}
+// ══ DAILY TRIVIA QUIZ (3 questions a day, points, streak, leaderboard) ══
+const QUIZ_Q=[
+{q:'नेपालको राष्ट्रिय फूल कुन हो?',o:['गुलाब','लालीगुराँस','सयपत्री','कमल'],a:1},
+{q:'नेपालको सबैभन्दा अग्लो शिखर कुन हो?',o:['कञ्चनजंघा','सगरमाथा','माकालु','धौलागिरी'],a:1},
+{q:'नेपालको राष्ट्रिय पक्षी कुन हो?',o:['मयूर','डाँफे','कालिज','चील'],a:1},
+{q:'मूल रङहरूमध्ये कुन होइन?',o:['रातो','निलो','हरियो','पहेँलो'],a:2},
+{q:'रङमा सेतो मिसाउँदा रङ कस्तो हुन्छ?',o:['गाढा','हल्का','कालो','चम्किलो'],a:1},
+{q:'भित्र रङ लगाउनुअघि सतहमा सामान्यतः के लगाइन्छ?',o:['वार्निस','प्राइमर','पानी','तेल'],a:1},
+{q:'बाहिर आर्द्रता धेरै भएमा रङ कस्तो सुक्छ?',o:['छिटो','ढिलो','कालो','चम्किलो'],a:1},
+{q:'नेपाली नयाँ वर्ष कुन महिनाको पहिलो दिन हो?',o:['बैशाख','जेठ','साउन','कात्तिक'],a:0},
+{q:'तिहार कति दिनसम्म मनाइन्छ?',o:['३','४','५','७'],a:2},
+{q:'छठ पर्वमा मुख्यतः कुन देवताको पूजा गरिन्छ?',o:['चन्द्र','सूर्य','वरुण','इन्द्र'],a:1},
+{q:'नेपालको संविधान कुन बिक्रम संवत्मा लागू भयो?',o:['२०४६','२०६३','२०७२','२०८०'],a:2},
+{q:'नेपालको सबैभन्दा ठूलो प्राकृतिक ताल कुन हो?',o:['फेवा','रारा','गोसाइँकुण्ड','सेती'],a:1},
+{q:'नेपालको मुद्रा कुन हो?',o:['रुपैयाँ','डलर','युआन','टका'],a:0},
+{q:'नेपालको उत्तरतर्फ कुन देशको सिमाना छ?',o:['भारत','चीन','बंगलादेश','म्यानमार'],a:1},
+{q:'एक हप्तामा कति दिन हुन्छन्?',o:['५','६','७','८'],a:2}
+];
+const QUIZ_PLAYERS=['AMRIT','NIRAN','SUBEIN'];
+// ══ QUIZ BANK (extra questions) + daily random without repeats ══
+const QUIZ_MORE=[
+{q:'नेपालको राजधानी कुन हो?',o:['काठमाडौँ','पोखरा','विराटनगर','धरान'],a:0},
+{q:'गौतम बुद्धको जन्मस्थल कुन हो?',o:['लुम्बिनी','बोधगया','सारनाथ','कुशिनगर'],a:0},
+{q:'विश्वको सबैभन्दा ठूलो महासागर कुन हो?',o:['अट्लान्टिक','प्रशान्त','हिन्द','आर्कटिक'],a:1},
+{q:'सौर्यमण्डलको सबैभन्दा ठूलो ग्रह कुन हो?',o:['पृथ्वी','मंगल','बृहस्पति','शनि'],a:2},
+{q:'पानीको रासायनिक सूत्र कुन हो?',o:['CO2','H2O','NaCl','O2'],a:1},
+{q:'वयस्क मानिसको शरीरमा सामान्यतः कति वटा हड्डी हुन्छन्?',o:['१०६','२०६','३०६','१५६'],a:1},
+{q:'सूर्य कुन दिशाबाट उदाउँछ?',o:['पश्चिम','पूर्व','उत्तर','दक्षिण'],a:1},
+{q:'एक घण्टामा कति मिनेट हुन्छन्?',o:['३०','४५','६०','१००'],a:2},
+{q:'२५% भिन्नमा कति हुन्छ?',o:['१/२','१/४','१/५','१/३'],a:1},
+{q:'५ × ६ कति हुन्छ?',o:['२५','३०','३५','४०'],a:1},
+{q:'त्रिभुजका तीन कोणको योग कति डिग्री हुन्छ?',o:['९०','१८०','२७०','३६०'],a:1},
+{q:'नेपाली भाषा कुन लिपिमा लेखिन्छ?',o:['रोमन','देवनागरी','अरबी','चिनियाँ'],a:1},
+{q:'नेपालका पहिलो राष्ट्रपति को हुन्?',o:['रामबरण यादव','विद्यादेवी भण्डारी','रामचन्द्र पौडेल','किरण नेपाल'],a:0},
+{q:'नेपालको सबैभन्दा लामो नदी कुन हो?',o:['कोशी','गण्डकी','कर्णाली','महाकाली'],a:2},
+{q:'लुम्बिनी कुन जिल्लामा पर्छ?',o:['रूपन्देही','कपिलवस्तु','नवलपरासी','चितवन'],a:0},
+{q:'दशैंको मुख्य दिन कुन हो?',o:['विजया दशमी','भाइ टीका','लक्ष्मी पूजा','घटस्थापना'],a:0},
+{q:'भाइ टीका कुन पर्वमा पर्छ?',o:['दशैं','तिहार','छठ','होली'],a:1},
+{q:'होली नेपालीमा कुन महिनामा मनाइन्छ?',o:['माघ','फागुन','चैत','बैशाख'],a:1},
+{q:'नेपालको राष्ट्रिय ध्वजाको आकार कस्तो छ?',o:['वर्गाकार','आयताकार','दुई त्रिकोण','वृत्ताकार'],a:2},
+{q:'पहेँलो र रातो रङ मिलाउँदा कुन रङ बन्छ?',o:['सुन्तला','हरियो','बैजनी','खैरो'],a:0},
+{q:'नीलो र पहेँलो रङ मिलाउँदा कुन रङ बन्छ?',o:['बैजनी','हरियो','खैरो','सुन्तला'],a:1},
+{q:'रातो र निलो रङ मिलाउँदा कुन रङ बन्छ?',o:['बैजनी','हरियो','सुन्तला','खैरो'],a:0},
+{q:'रङ सर्कलमा "ठण्डा" रङ कुन हो?',o:['रातो','निलो','पहेँलो','सुन्तला'],a:1},
+{q:'रङ सर्कलमा "तातो" रङ कुन हो?',o:['निलो','हरियो','रातो','बैजनी'],a:2},
+{q:'दिउँसो आकाश निलो किन देखिन्छ?',o:['समुद्रको प्रतिबिम्बले','वायुमण्डलमा प्रकाश छरिँदा','बादलले','सूर्यको रङले'],a:1},
+{q:'जमिनमा सबैभन्दा छिटो दौडने जनावर कुन हो?',o:['सिंह','चित्ता','घोडा','बाघ'],a:1},
+{q:'नेपालमा सबैभन्दा धेरै बोलिने भाषा कुन हो?',o:['मैथिली','नेपाली','भोजपुरी','अवधी'],a:1},
+{q:'नेपालमा गणतन्त्र दिवस कुन मितिमा मनाइन्छ?',o:['जेठ १५','माघ १','फागुन ७','बैशाख १'],a:0},
+{q:'नेपालमा प्रजातन्त्र दिवस कुन मितिमा मनाइन्छ?',o:['जेठ १५','फागुन ७','माघ १','बैशाख १'],a:1},
+{q:'मानव शरीरको सबैभन्दा ठूलो अंग कुन हो?',o:['कलेजो','छाला','मुटु','फोक्सो'],a:1},
+{q:'मुटुको मुख्य काम के हो?',o:['पाचन गर्नु','रक्त पम्प गर्नु','सास फेर्नु','सुन्नु'],a:1},
+{q:'पेन्ट लगाउँदा हातमा के लगाउनु सुरक्षित हुन्छ?',o:['चप्पल','ग्लोभ','टोपी','मोजा'],a:1},
+{q:'मंगल ग्रहलाई किन रातो ग्रह भनिन्छ?',o:['त्यहाँ पानी छ','आइरन अक्साइड (जङ्ग) का कारण','सुनका कारण','कोइलाका कारण'],a:1},
+{q:'पृथ्वीले सूर्यको एक परिक्रमा पूरा गर्न लगभग कति समय लाग्छ?',o:['३० दिन','३६५ दिन','१०० दिन','एक हप्ता'],a:1},
+{q:'मानिस पहिलो पटक चन्द्रमामा कुन वर्षमा पुगे?',o:['१९५५','१९६९','१९७५','१९८९'],a:1},
+{q:'एभरेस्ट शिखरमा पहिलो पटक कुन वर्षमा पुगियो?',o:['१९५३','१९६३','१९७३','१९४२'],a:0},
+{q:'फुटबलमा एक टोलीमा कति खेलाडी हुन्छन् (मैदानमा)?',o:['९','११','१३','१५'],a:1},
+{q:'क्रिकेटमा एक ओभरमा कति बल फाल्छन्?',o:['४','५','६','८'],a:2},
+{q:'पानी समुद्र सतहमा कति डिग्री सेल्सियसमा उम्लन्छ?',o:['५०','८०','१००','१२०'],a:2}
+];
+let QUIZ_DB=[];
+const QUIZ_EXPL={"नेपालको राष्ट्रिय फूल कुन हो?":"लालीगुराँस नेपालको राष्ट्रिय फूल हो, जुन पहाडी क्षेत्रमा धेरै पाइन्छ।","नेपालको सबैभन्दा अग्लो शिखर कुन हो?":"सगरमाथा (८,८४८ मिटर) विश्वकै सबैभन्दा अग्लो शिखर हो।","नेपालको राष्ट्रिय पक्षी कुन हो?":"डाँफे नेपालको राष्ट्रिय पक्षी हो।","मूल रङहरूमध्ये कुन होइन?":"रातो, निलो र पहेँलो मूल रङ हुन्; हरियो यिनीहरूको मिश्रणबाट बन्छ।","रङमा सेतो मिसाउँदा रङ कस्तो हुन्छ?":"सेतो मिसाउँदा रङ हल्का (tint) हुन्छ।","भित्र रङ लगाउनुअघि सतहमा सामान्यतः के लगाइन्छ?":"प्राइमरले सतहलाई समान बनाउँछ र रङ राम्रोसँग टिक्छ।","बाहिर आर्द्रता धेरै भएमा रङ कस्तो सुक्छ?":"आर्द्रता बढी भएमा रङ सुक्न ढिलो हुन्छ।","नेपाली नयाँ वर्ष कुन महिनाको पहिलो दिन हो?":"नेपाली नयाँ वर्ष बैशाख १ गते मनाइन्छ।","तिहार कति दिनसम्म मनाइन्छ?":"तिहार पाँच दिनसम्म मनाइन्छ: काग, कुकुर, गाई, गोरु र भाइ टीका।","छठ पर्वमा मुख्यतः कुन देवताको पूजा गरिन्छ?":"छठमा सूर्य देवताको उपासना गरिन्छ।","नेपालको संविधान कुन बिक्रम संवत्मा लागू भयो?":"नेपालको संविधान २०७२ सालमा लागू भयो।","नेपालको सबैभन्दा ठूलो प्राकृतिक ताल कुन हो?":"रारा ताल नेपालको सबैभन्दा ठूलो प्राकृतिक ताल हो।","नेपालको मुद्रा कुन हो?":"नेपालको मुद्रा नेपाली रुपैयाँ हो।","नेपालको उत्तरतर्फ कुन देशको सिमाना छ?":"नेपालको उत्तरमा चीन छ।","एक हप्तामा कति दिन हुन्छन्?":"एक हप्तामा ७ दिन हुन्छन्।","नेपालको राजधानी कुन हो?":"काठमाडौँ नेपालको राजधानी हो।","गौतम बुद्धको जन्मस्थल कुन हो?":"गौतम बुद्धको जन्म लुम्बिनीमा भएको हो।","विश्वको सबैभन्दा ठूलो महासागर कुन हो?":"प्रशान्त महासागर विश्वकै सबैभन्दा ठूलो महासागर हो।","सौर्यमण्डलको सबैभन्दा ठूलो ग्रह कुन हो?":"बृहस्पति सौर्यमण्डलको सबैभन्दा ठूलो ग्रह हो।","पानीको रासायनिक सूत्र कुन हो?":"पानीको सूत्र H₂O हो: दुई हाइड्रोजन र एक अक्सिजन।","वयस्क मानिसको शरीरमा सामान्यतः कति वटा हड्डी हुन्छन्?":"वयस्क मानिसमा सामान्यतः २०६ वटा हड्डी हुन्छन्।","सूर्य कुन दिशाबाट उदाउँछ?":"सूर्य सधैं पूर्व दिशाबाट उदाउँछ।","एक घण्टामा कति मिनेट हुन्छन्?":"एक घण्टामा ६० मिनेट हुन्छन्।","२५% भिन्नमा कति हुन्छ?":"२५% = २५/१०० = १/४।","५ × ६ कति हुन्छ?":"५ × ६ = ३०।","त्रिभुजका तीन कोणको योग कति डिग्री हुन्छ?":"त्रिभुजका तीन कोणको योग सधैं १८० डिग्री हुन्छ।","नेपाली भाषा कुन लिपिमा लेखिन्छ?":"नेपाली भाषा देवनागरी लिपिमा लेखिन्छ।","नेपालका पहिलो राष्ट्रपति को हुन्?":"डा. रामबरण यादव नेपालका पहिला राष्ट्रपति हुन् (२००८)।","नेपालको सबैभन्दा लामो नदी कुन हो?":"कर्णाली नेपालको सबैभन्दा लामो नदी हो।","लुम्बिनी कुन जिल्लामा पर्छ?":"लुम्बिनी रूपन्देही जिल्लामा पर्छ।","दशैंको मुख्य दिन कुन हो?":"विजया दशमी दशैंको मुख्य दिन हो।","भाइ टीका कुन पर्वमा पर्छ?":"भाइ टीका तिहारको पाँचौँ दिनमा पर्छ।","होली नेपालीमा कुन महिनामा मनाइन्छ?":"होली फागुन महिनाको पूर्णिमामा मनाइन्छ।","नेपालको राष्ट्रिय ध्वजाको आकार कस्तो छ?":"नेपालको ध्वजा दुई त्रिकोणले बनेको हो, यो विश्वमा एक मात्र गैर-आयताकार राष्ट्रिय ध्वजा हो।","पहेँलो र रातो रङ मिलाउँदा कुन रङ बन्छ?":"पहेँलो र रातो मिलाउँदा सुन्तला रङ बन्छ।","नीलो र पहेँलो रङ मिलाउँदा कुन रङ बन्छ?":"नीलो र पहेँलो मिलाउँदा हरियो रङ बन्छ।","रातो र निलो रङ मिलाउँदा कुन रङ बन्छ?":"रातो र निलो मिलाउँदा बैजनी रङ बन्छ।","रङ सर्कलमा \"ठण्डा\" रङ कुन हो?":"निलो रङलाई ठण्डा रङ मानिन्छ।","रङ सर्कलमा \"तातो\" रङ कुन हो?":"रातो रङलाई तातो रङ मानिन्छ।","दिउँसो आकाश निलो किन देखिन्छ?":"सूर्यको प्रकाश वायुमण्डलका कणहरूले छरिँदा निलो रङ बढी देखिन्छ।","जमिनमा सबैभन्दा छिटो दौडने जनावर कुन हो?":"चित्ता जमिनमा सबैभन्दा छिटो दौडने जनावर हो।","नेपालमा सबैभन्दा धेरै बोलिने भाषा कुन हो?":"नेपाली नेपालमा सबैभन्दा धेरै बोलिने भाषा हो।","नेपालमा गणतन्त्र दिवस कुन मितिमा मनाइन्छ?":"गणतन्त्र दिवस जेठ १५ गते मनाइन्छ।","नेपालमा प्रजातन्त्र दिवस कुन मितिमा मनाइन्छ?":"प्रजातन्त्र दिवस फागुन ७ गते मनाइन्छ।","मानव शरीरको सबैभन्दा ठूलो अंग कुन हो?":"छाला शरीरको सबैभन्दा ठूलो अंग हो।","मुटुको मुख्य काम के हो?":"मुटुले शरीरभरि रगत पम्प गर्छ।","पेन्ट लगाउँदा हातमा के लगाउनु सुरक्षित हुन्छ?":"ग्लोभले हातलाई रङ र रसायनबाट बचाउँछ।","मंगल ग्रहलाई किन रातो ग्रह भनिन्छ?":"मंगलको सतहमा आइरन अक्साइड (जङ्ग) हुनाले त्यो रातो देखिन्छ।","पृथ्वीले सूर्यको एक परिक्रमा पूरा गर्न लगभग कति समय लाग्छ?":"पृथ्वीलाई सूर्य परिक्रमा गर्न लगभग ३६५ दिन लाग्छ।","मानिस पहिलो पटक चन्द्रमामा कुन वर्षमा पुगे?":"सन् १९६९ मा अपोलो ११ बाट मानिस चन्द्रमामा पुगे।","एभरेस्ट शिखरमा पहिलो पटक कुन वर्षमा पुगियो?":"सन् १९५३ मा तेनजिङ नोर्गे र एडमन्ड हिलरी एभरेस्टमा पुगे।","फुटबलमा एक टोलीमा कति खेलाडी हुन्छन् (मैदानमा)?":"फुटबलमा मैदानमा प्रत्येक टोलीका ११ जना खेलाडी हुन्छन्।","क्रिकेटमा एक ओभरमा कति बल फाल्छन्?":"क्रिकेटमा एक ओभरमा ६ बल हुन्छन्।","पानी समुद्र सतहमा कति डिग्री सेल्सियसमा उम्लन्छ?":"समुद्र सतहमा पानी १०० डिग्री सेल्सियसमा उम्लन्छ।"};
+function quizBank(){
+  const dbs=[...QUIZ_DB].sort((x,y)=>String(x.q).localeCompare(String(y.q)));
+  return QUIZ_Q.concat(QUIZ_MORE,dbs).map(x=>({...x,e:x.e||QUIZ_EXPL[x.q]||''}));
+}
+function quizPerm(n){
+  let seed=20260101;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  const a=[...Array(n).keys()];
+  for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+async function loadQuizDB(){
+  try{QUIZ_DB=(await dGet('quiz_q')).map(x=>({q:x.q,o:x.o,a:Number(x.a)}));}catch(e){}
+}
+async function addQuizQ(){
+  if(!isSubein()){toast('अधिकार छैन',false);return;}
+  const q=prompt('नयाँ प्रश्न लेख्नुस्:');if(!q||!q.trim())return;
+  const o=[1,2,3,4].map(i=>prompt('विकल्प '+i+':')||'');
+  if(o.some(x=>!x.trim())){toast('चारवटै विकल्प चाहिन्छ',false);return;}
+  const a=Number(prompt('सही विकल्प नम्बर (1-4):'));
+  if(!(a>=1&&a<=4)){toast('सही नम्बर 1-4 हाल्नुस्',false);return;}
+  await dAdd('quiz_q',{q:q.trim(),o:o.map(x=>x.trim()),a:a-1});
+  toast('प्रश्न थपियो ✓');await loadQuizDB();loadQuiz();
+}
+
+function quizToday(){const bank=quizBank(),n=bank.length,perm=quizPerm(n);const k=Math.floor(new Date(todStr()+'T00:00:00').getTime()/86400000);return [0,1,2].map(x=>bank[perm[(k*3+x)%n]]);}
+function quizPrevDay(iso,n){const t=new Date(iso+'T00:00:00');t.setDate(t.getDate()-n);return t.toISOString().slice(0,10);}
+async function quizStreak(){
+  const snap=await db.collection('quiz').where('player','==',ME).get();
+  const days=new Set(snap.docs.map(d=>d.data().date));
+  let n=0;while(days.has(quizPrevDay(todStr(),n+1)))n++;
+  return n;
+}
+async function loadQuiz(){ await loadQuizDB(); }
+let _qz={i:0,ans:[],qs:[]};
+async function openQuiz(){
+  if(!document.getElementById('mQuiz'))document.body.insertAdjacentHTML('beforeend','<div class="mbo" id="mQuiz"><div class="msh" style="max-height:92vh;overflow-y:auto"><div class="mhd"></div><div id="quiz-admin" style="padding:0 18px"></div><div id="qz-body" style="padding:0 18px 24px"></div></div></div>');
+  openM('mQuiz');
+  const adm=document.getElementById('quiz-admin');
+  if(adm)adm.innerHTML=isSubein()?'<button onclick="addQuizQ()" style="margin:10px 0 4px;border:0;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:700;padding:6px 10px;cursor:pointer">＋ नयाँ प्रश्न</button>':'';
+  await loadQuizDB();
+  const s=await db.collection('quiz').doc(todStr()+'_'+ME).get();
+  if(s.exists){renderQuizDone(s.data());return;}
+  _qz={i:0,ans:[],qs:quizToday()};renderQuizQ();
+}
+function renderQuizQ(){
+  const el=document.getElementById('qz-body');const q=_qz.qs[_qz.i];const pick=_qz.ans[_qz.i];
+  el.innerHTML=`<div style="font-size:13px;color:#64748B;font-weight:700;margin:6px 0">प्रश्न ${_qz.i+1} / 3</div>
+  <div style="font-size:18px;font-weight:900;color:#0F172A;margin-bottom:14px;line-height:1.4">${_e(q.q)}</div>
+  ${q.o.map((t,k)=>`<button onclick="quizPick(${k})" style="display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:8px;border-radius:14px;border:2px solid ${pick===k?'#EA580C':'#E2E8F0'};background:${pick===k?'#FFF7ED':'#fff'};font-size:15px;font-weight:700;color:#0F172A;cursor:pointer">${_e(t)}</button>`).join('')}
+  <button onclick="quizNext()" ${pick===undefined?'disabled':''} style="width:100%;margin-top:6px;padding:13px;border:0;border-radius:14px;background:${pick===undefined?'#CBD5E1':'linear-gradient(135deg,#2563EB,#1D4ED8)'};color:#fff;font-size:15px;font-weight:800;cursor:pointer">${_qz.i<2?'अर्को प्रश्न →':'परिणाम हेर्नुस्'}</button>`;
+}
+function quizPick(k){_qz.ans[_qz.i]=k;renderQuizQ();}
+async function quizNext(){
+  if(_qz.ans[_qz.i]===undefined)return;
+  _qz.i++;
+  if(_qz.i<3){renderQuizQ();return;}
+  const correct=_qz.qs.reduce((n,q,i)=>n+(_qz.ans[i]===q.a?1:0),0);
+  const points=correct*10+(correct===3?5:0);
+  const prev=await quizStreak();const streak=prev+1;
+  const bonus=streak%7===0?20:0;
+  const rev=_qz.qs.map((q,i)=>({q:q.q,o:q.o,a:q.a,p:_qz.ans[i],e:q.e||''}));
+  const data={player:ME,date:todStr(),correct,points,bonus,total:points+bonus,streak,rev};
+  await db.collection('quiz').doc(todStr()+'_'+ME).set(data);
+  toast('अंक सेभ भयो ✓');loadQuiz();renderQuizDone(data);
+}
+async function renderQuizDone(me){
+  const el=document.getElementById('qz-body');
+  el.innerHTML='<div class="ld">लोड हुँदैछ...</div>';
+  const all=await dGet('quiz');
+  const month=todStr().slice(0,7);
+  const tot={};const mon={};
+  QUIZ_PLAYERS.forEach(p=>{tot[p]=0;mon[p]=0;});
+  all.forEach(r=>{tot[r.player]=(tot[r.player]||0)+Number(r.total||0);if(String(r.date||'').startsWith(month))mon[r.player]=(mon[r.player]||0)+Number(r.total||0);});
+  const top=Object.keys(mon).sort((a,b)=>mon[b]-mon[a]);
+  const medal=['🥇','🥈','🥉'];
+  const rv=me.rev?me.rev.map((r,i)=>`<div style="padding:10px 0;border-bottom:1px solid #EEF1F6"><div style="font-size:14px;font-weight:800;color:#0F172A">${i+1}. ${_e(r.q)}</div><div style="font-size:13px;margin-top:4px;color:${r.p===r.a?'#15803D':'#DC2626'}">${r.p===r.a?'✅ सही':'❌ गलत'}${r.p===undefined?' (जवाफ छानिएन)':' · तपाईंको जवाफ: '+_e(r.o[r.p])}</div>${r.p!==r.a?`<div style="font-size:13px;color:#15803D">✔️ सही जवाफ: ${_e(r.o[r.a])}</div>`:''}${r.e?`<div style="font-size:12px;color:#475569;margin-top:4px;background:#F8FAFC;border-radius:8px;padding:6px 8px">💡 ${_e(r.e)}</div>`:''}</div>`).join(''):'';
+  el.innerHTML=`<div style="font-size:20px;font-weight:900;margin:6px 0 10px">🧠 आजको परिणाम</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+    <div style="background:#FFF7ED;border-radius:12px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:900;color:#EA580C">${me.correct}/3</div><div style="font-size:11px;color:#64748B">सही</div></div>
+    <div style="background:#EFF6FF;border-radius:12px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:900;color:#1D4ED8">${me.total}</div><div style="font-size:11px;color:#64748B">आजको अंक</div></div>
+    <div style="background:#F0FDF4;border-radius:12px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:900;color:#15803D">🔥 ${me.streak}</div><div style="font-size:11px;color:#64748B">streak</div></div>
+  </div>
+  ${me.bonus?`<div style="font-size:13px;font-weight:800;color:#EA580C;margin-bottom:10px">🎉 ७ दिन लगातार! +${me.bonus} बोनस</div>`:''}
+  ${rv?'<div style="font-size:14px;font-weight:900;margin:16px 0 4px">📚 तपाईंको जवाफहरू र सिकाइ</div>'+rv:''}
+  <div style="font-size:13px;font-weight:800;color:#475569;margin:14px 0 6px">📊 यो महिनाको leaderboard</div>
+  ${top.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EEF1F6;font-size:14px"><span>${medal[i]||'  '} <b>${_e(p)}</b>${p===ME?' (तपाईं)':''}</span><span style="font-weight:800;color:#1D4ED8">${mon[p]} अंक</span></div>`).join('')}
+  <div style="font-size:11px;color:#94A3B8;margin-top:8px">सबै समयको कुल: ${QUIZ_PLAYERS.map(p=>_e(p)+' '+tot[p]).join(' · ')}</div>
+  <button onclick="closeM('mQuiz')" style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:14px;background:#F1F5F9;color:#475569;font-size:14px;font-weight:700;cursor:pointer">बन्द गर्नुस्</button>`;
+}
+
 function dialStart(e){
   dialStartX=e.touches[0].clientX;
   dialDragging=false;
@@ -6233,6 +6388,7 @@ function boot(){
   injectTiharLights();
   ensureNoticeButton();
   loadNotices();
+  loadQuiz();
   setTimeout(showTiharGift,1500);
   // Reminders disabled - manual check only from Profile
 }
