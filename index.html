@@ -702,9 +702,16 @@ select.fi option{background:#fff}
 @keyframes spTag{0%{opacity:0;letter-spacing:12px}100%{opacity:1;letter-spacing:4px}}
 #sp-type-text{background-size:200% auto}
 @keyframes qzSpin{to{transform:rotate(360deg)}}
+@keyframes ngShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes ngPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes ngGlow{0%,100%{box-shadow:0 0 0 0 rgba(21,128,61,.45)}50%{box-shadow:0 0 0 12px rgba(21,128,61,0)}}
+.ng-pop{animation:ngPop .5s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){#sp-type-text,#sp-type-wrap,#sp-en{animation:none!important;opacity:1}}
 
 
+
+@keyframes ttPop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes ttPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 </style>
 <style id="fs-scale">
 /* bigger fonts everywhere */
@@ -950,7 +957,7 @@ body{font-size:17.5px!important}
 
 <!-- RADIAL FAB -->
 <div class="rfab-overlay" id="rfab-overlay" onclick="closeRFab()"></div>
-<button id="quiz-fab" onclick="openQuiz()" title="प्रश्नोत्तरी" style="position:fixed;left:16px;bottom:calc(var(--nh) + 14px);width:54px;height:54px;border-radius:50%;background:#fff;border:2px solid #FDBA74;box-shadow:0 6px 16px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:150;padding:0"><svg width="34" height="34" viewBox="0 0 48 48" style="animation:qzSpin 6s linear infinite"><circle cx="24" cy="24" r="22" fill="#F97316"/><path d="M24 24 L24 2 A22 22 0 0 1 43 13 Z" fill="#2563EB"/><path d="M24 24 L43 13 A22 22 0 0 1 43 35 Z" fill="#16A34A"/><path d="M24 24 L43 35 A22 22 0 0 1 24 46 Z" fill="#FACC15"/><path d="M24 24 L24 46 A22 22 0 0 1 5 35 Z" fill="#EC4899"/><path d="M24 24 L5 35 A22 22 0 0 1 5 13 Z" fill="#7C3AED"/><path d="M24 24 L5 13 A22 22 0 0 1 24 2 Z" fill="#EF4444"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg></button>
+<button id="quiz-fab" onclick="openQuiz()" title="प्रश्नोत्तरी" style="position:fixed;left:16px;bottom:calc(var(--nh) + 14px);width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FFF7ED);border:0;box-shadow:0 0 0 3px #FED7AA,0 10px 24px rgba(234,88,12,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:150;padding:0"><svg width="40" height="40" viewBox="0 0 48 48" style="animation:qzSpin 6s linear infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))"><circle cx="24" cy="24" r="22" fill="#F97316"/><path d="M24 24 L24 2 A22 22 0 0 1 43 13 Z" fill="#2563EB"/><path d="M24 24 L43 13 A22 22 0 0 1 43 35 Z" fill="#16A34A"/><path d="M24 24 L43 35 A22 22 0 0 1 24 46 Z" fill="#FACC15"/><path d="M24 24 L24 46 A22 22 0 0 1 5 35 Z" fill="#EC4899"/><path d="M24 24 L5 35 A22 22 0 0 1 5 13 Z" fill="#7C3AED"/><path d="M24 24 L5 13 A22 22 0 0 1 24 2 Z" fill="#EF4444"/><circle cx="24" cy="24" r="22" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="24" cy="24" r="6" fill="#1E293B"/><circle cx="24" cy="24" r="2.5" fill="#FACC15"/></svg></button>
 <div class="rfab-wrap" id="rfab-wrap">
   <div class="rfab-items" id="rfab-items">
     <div class="rfab-item" data-idx="0">
@@ -2667,7 +2674,7 @@ async function loadOv(){
             <div style="height:100%;width:${Math.min(100,tp.pct)}%;background:${tp.overdue?'var(--r)':tp.pct>80?'var(--a)':'var(--g)'};border-radius:6px"></div>
           </div>
           <div style="font-size:12px;font-weight:700;color:${tp.overdue?'var(--r)':'var(--g)'}">
-            ${s.status==='completed'?`✅ ${tp.elapsed} दिनमा सम्पन्न`:tp.overdue?`⚠️ अनुमान (${tp.estimated} दिन) भन्दा ${tp.elapsed-tp.estimated} दिन बढी!`:`${tp.elapsed} दिन बितेको · ${tp.estimated?tp.estimated-tp.elapsed+' दिन बाँकी':''}`}
+            ${s.status==='completed'?(s.cleared_days?`✅ ${s.cleared_bs||''} मा सम्पन्न · ${s.cleared_days} दिन`:`✅ ${tp.elapsed} दिनमा सम्पन्न`):tp.overdue?`⚠️ अनुमान (${tp.estimated} दिन) भन्दा ${tp.elapsed-tp.estimated} दिन बढी!`:`${tp.elapsed} दिन बितेको · ${tp.estimated?tp.estimated-tp.elapsed+' दिन बाँकी':''}`}
           </div>
         </div>
       </div>
@@ -4322,8 +4329,9 @@ async function quizStreak(){
 async function loadQuiz(){ await loadQuizDB(); }
 let _qz={i:0,ans:[],qs:[]};
 async function openQuiz(){
-  if(!document.getElementById('mQuiz'))document.body.insertAdjacentHTML('beforeend','<div class="mbo" id="mQuiz"><div class="msh" style="max-height:92vh;overflow-y:auto"><div class="mhd"></div><div id="quiz-admin" style="padding:0 18px"></div><div id="qz-body" style="padding:0 18px 24px"></div></div></div>');
+  if(!document.getElementById('mQuiz'))document.body.insertAdjacentHTML('beforeend','<div class="mbo" id="mQuiz"><div class="msh" style="max-height:92vh;overflow-y:auto"><div class="mhd"></div><div style="display:flex;gap:8px;padding:12px 18px 0"><button class="qz-tab" data-t="q" onclick="showQzTab(\'q\')" style="flex:1;border:0;border-radius:12px;padding:9px;font-size:14px;font-weight:800;cursor:pointer;background:#EA580C;color:#fff">🧠 प्रश्नोत्तरी</button><button class="qz-tab" data-t="g" onclick="showQzTab(\'g\')" style="flex:1;border:0;border-radius:12px;padding:9px;font-size:14px;font-weight:800;cursor:pointer;background:#F1F5F9;color:#475569">🎮 खेल</button><button onclick="closeM(\'mQuiz\')" style="border:0;border-radius:12px;background:#F1F5F9;color:#475569;font-size:16px;font-weight:800;padding:0 14px;cursor:pointer">✕</button></div><div id="quiz-admin" style="padding:0 18px"></div><div id="qz-body" style="padding:0 18px 24px"></div><div id="gm-body" style="display:none;padding:0 18px 24px"></div></div></div>');
   openM('mQuiz');
+  showQzTab('q');
   const adm=document.getElementById('quiz-admin');
   if(adm)adm.innerHTML=isSubein()?'<button onclick="addQuizQ()" style="margin:10px 0 4px;border:0;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:700;padding:6px 10px;cursor:pointer">＋ नयाँ प्रश्न</button>':'';
   await loadQuizDB();
@@ -4377,6 +4385,210 @@ async function renderQuizDone(me){
   <button onclick="closeM('mQuiz')" style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:14px;background:#F1F5F9;color:#475569;font-size:14px;font-weight:700;cursor:pointer">बन्द गर्नुस्</button>`;
 }
 
+// ══ MINI GAMES (inside the quiz popup, no storage) ══
+let _gm={};
+function showQzTab(t){
+  const q=document.getElementById('qz-body'),a=document.getElementById('quiz-admin'),g=document.getElementById('gm-body');if(!g)return;
+  const isG=t==='g';
+  q.style.display=isG?'none':'block';a.style.display=isG?'none':'block';g.style.display=isG?'block':'none';
+  document.querySelectorAll('.qz-tab').forEach(b=>{const on=b.dataset.t===t;b.style.background=on?'#EA580C':'#F1F5F9';b.style.color=on?'#fff':'#475569';});
+  if(isG)renderGameMenu();
+}
+function renderGameMenu(){
+  renderGameMenuBase();
+  fillPtHead();
+}
+function renderGameMenuBase(){
+  document.getElementById('gm-body').innerHTML=`<div style="font-size:20px;font-weight:900;margin:6px 0 10px">🎮 खेलहरू</div><div id="pt-head"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[['tt','❌⭕','Tic Tac Toe'],['mm','🃏','मेमोरी'],['rps','✊','रक-पेपर-सिजर'],['ng','🔢','नम्बर अनुमान'],['sp','🎡','स्पिन व्हिल'],['sl','🎰','777 स्लट']].map(([k,i,n])=>`<button onclick="startGame('${k}')" style="padding:18px 10px;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer"><div style="font-size:28px">${i}</div><div style="font-size:14px;font-weight:800;color:#0F172A;margin-top:6px">${n}</div></button>`).join('')}</div>`;
+}
+function startGame(k){
+  _gm={g:k};
+  document.getElementById('gm-body').innerHTML=`<button onclick="renderGameMenu()" style="border:0;background:none;color:#1D4ED8;font-weight:800;font-size:14px;cursor:pointer;margin:6px 0">← खेलको सूची</button><div id="gm-play"></div>`;
+  ({tt:ttInit,mm:mmInit,rps:rpsInit,ng:ngInit,sp:spinInit,sl:slotInit})[k]();
+}
+function ttInit(){_gm.b=Array(9).fill('');_gm.over=false;_gm.line=[];_gm.last=-1;ttDraw('तपाईंको पालो (❌)');}
+function ttWin(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const [x,y,z] of L)if(b[x]&&b[x]===b[y]&&b[x]===b[z])return b[x];return b.every(v=>v)?'D':null;}
+function ttDraw(msg){
+  const b=_gm.b;
+  document.getElementById('gm-play').innerHTML=`<div style="font-size:15px;font-weight:800;text-align:center;margin:8px 0 12px">${msg}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:auto">${b.map((v,i)=>{const win=(_gm.line||[]).includes(i);const an=[];if(i===_gm.last&&v)an.push('ttPop .35s ease-out');if(win)an.push('ttPulse .8s ease-in-out infinite');return `<button onclick="ttMove(${i})" style="aspect-ratio:1;border:0;border-radius:14px;background:${win?'#DCFCE7':'#F1F5F9'};font-size:36px;cursor:pointer;transition:background .3s;animation:${an.join(',')||'none'}">${v==='X'?'❌':v==='O'?'⭕':''}</button>`;}).join('')}</div><div style="text-align:center;margin-top:12px"><button onclick="ttInit()" style="border:0;border-radius:12px;background:#EA580C;color:#fff;font-weight:800;padding:9px 16px;cursor:pointer">नयाँ खेल</button></div>`;
+}
+function ttMove(i){
+  if(_gm.over||_gm.b[i])return;
+  const b=_gm.b;b[i]='X';_gm.last=i;let w=ttWin(b);if(w)return ttEnd(w);
+  const pick=p=>{for(let j=0;j<9;j++){if(b[j])continue;b[j]=p;const r=ttWin(b);b[j]='';if(r===p)return j;}return -1;};
+  let c=pick('O');if(c<0)c=pick('X');if(c<0&&!b[4])c=4;
+  if(c<0){const e=b.map((v,j)=>v?-1:j).filter(j=>j>=0);c=e[Math.floor(Math.random()*e.length)];}
+  b[c]='O';_gm.last=c;w=ttWin(b);if(w)return ttEnd(w);
+  ttDraw('तपाईंको पालो (❌)');
+}
+function ttEnd(w){
+  _gm.over=true;
+  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  _gm.line=(L.find(l=>w!=='D'&&l.every(k=>_gm.b[k]===w))||[]);
+  if(w==='X')addGamePts(10).then(x=>x&&toast('+'+x+' अंक ⭐'));
+  ttDraw(w==='X'?'🎉 तपाईं जित्नुभयो!':w==='O'?'कम्प्युटर जित्यो':'बराबर भयो');
+}
+function mmInit(){const E=['🪔','🎨','🏠','🌾','🎉','🧱','🪜','🖌️'];_gm.c=[...E,...E].sort(()=>Math.random()-.5);_gm.open=[];_gm.done=[];_gm.moves=0;mmDraw();}
+function mmDraw(){
+  const c=_gm.c;
+  document.getElementById('gm-play').innerHTML=`<div id="mm-info" style="font-size:14px;font-weight:700;text-align:center;margin:6px 0 10px">चाल: ${_gm.moves}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${c.map((e,i)=>{const on=_gm.open.includes(i)||_gm.done.includes(i);return `<div id="mm-${i}" onclick="mmFlip(${i})" style="perspective:600px;cursor:pointer;aspect-ratio:1"><div class="in" style="position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d;transform:${on?'rotateY(180deg)':'none'}"><div style="position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900">?</div><div style="position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;background:${_gm.done.includes(i)?'#DCFCE7':'#FFF7ED'};transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:24px">${e}</div></div></div>`;}).join('')}</div><div style="text-align:center;margin-top:12px"><button onclick="mmInit()" style="border:0;border-radius:12px;background:#EA580C;color:#fff;font-weight:800;padding:9px 16px;cursor:pointer">नयाँ खेल</button></div>`;
+}
+function mmSetFace(i,on){const el=document.querySelector('#mm-'+i+' .in');if(el)el.style.transform=on?'rotateY(180deg)':'none';}
+function mmFlip(i){
+  if(_gm.open.length===2||_gm.open.includes(i)||_gm.done.includes(i))return;
+  _gm.open.push(i);mmSetFace(i,true);
+  if(_gm.open.length===2){
+    _gm.moves++;const info=document.getElementById('mm-info');if(info)info.textContent='चाल: '+_gm.moves;
+    const [a,b]=_gm.open;
+    if(_gm.c[a]===_gm.c[b]){
+      _gm.done.push(a,b);_gm.open=[];
+      [a,b].forEach(k=>{const f=document.querySelector('#mm-'+k+' .in > div:last-child');if(f)f.style.background='#DCFCE7';});
+      if(_gm.done.length===16){if(info)info.textContent='🎉 सकियो! चाल: '+_gm.moves;confettiBurst(60);addGamePts(_gm.moves<=12?15:8).then(x=>x&&toast('+'+x+' अंक ⭐'));}
+    }else{setTimeout(()=>{mmSetFace(a,false);mmSetFace(b,false);_gm.open=[];},800);}
+  }
+}
+function rpsInit(){_gm.s={me:0,pc:0};rpsDraw('एउटा चुन्नुस्');}
+function rpsDraw(msg,me,pc,cls){
+  const em={rock:'✊',paper:'✋',scissors:'✌️'};
+  document.getElementById('gm-play').innerHTML=`<div style="text-align:center;font-size:14px;font-weight:800;margin:6px 0">तपाईं ${_gm.s.me} · कम्प्युटर ${_gm.s.pc}</div><div style="display:flex;align-items:center;justify-content:space-around;margin:12px 0;min-height:120px"><div style="font-size:64px;animation:${cls==='reveal'?'ngPop .5s both':'none'}">${me?em[me]:'❔'}</div><div style="font-size:18px;font-weight:900;color:#94A3B8">VS</div><div style="font-size:64px;animation:${cls==='shake'?'ngShake .5s infinite':cls==='reveal'?'ngPop .5s both':'none'}">${pc?em[pc]:'❔'}</div></div><div style="text-align:center;font-size:15px;font-weight:800;min-height:24px;margin-bottom:10px">${msg}</div><div style="display:flex;gap:10px;justify-content:center">${[['✊','rock'],['✋','paper'],['✌️','scissors']].map(([e,k])=>`<button onclick="rpsPlay('${k}')" style="width:82px;height:82px;border:0;border-radius:18px;background:#F1F5F9;font-size:36px;cursor:pointer;transition:transform .15s" onmousedown="this.style.transform='scale(.92)'" onmouseup="this.style.transform=''" ontouchstart="this.style.transform='scale(.92)'" ontouchend="this.style.transform=''">${e}</button>`).join('')}</div>`;
+}
+let _rpsBusy=false;
+function rpsPlay(me){
+  if(_rpsBusy)return;_rpsBusy=true;
+  const ch=['rock','paper','scissors'],pc=ch[Math.floor(Math.random()*3)],em={rock:'✊',paper:'✋',scissors:'✌️'};
+  rpsDraw('कम्प्युटरले छान्दैछ…',me,null,'shake');
+  setTimeout(()=>{
+    let r;
+    if(me===pc)r='बराबर';
+    else if((me==='rock'&&pc==='scissors')||(me==='paper'&&pc==='rock')||(me==='scissors'&&pc==='paper')){_gm.s.me++;r='तपाईं जित्नुभयो 🎉';addGamePts(2).then(x=>x&&toast('+'+x+' अंक ⭐'));}
+    else{_gm.s.pc++;r='कम्प्युटर जित्यो';}
+    rpsDraw(r,me,pc,'reveal');_rpsBusy=false;
+  },700);
+}
+function ngInit(){_gm.t=Math.floor(Math.random()*50)+1;_gm.n=0;ngDraw('१ देखि ५० बीचको नम्बर अनुमान गर्नुस् (६ पटक मौका)');}
+function ngDraw(msg,fx){
+  const cls=fx==='win'?'ng-pop':fx==='bad'?'ng-pop':'';
+  document.getElementById('gm-play').innerHTML=`<div class="${cls}" style="text-align:center;font-size:16px;font-weight:800;margin:10px 0;color:${fx==='win'?'#15803D':'#0F172A'}">${msg}</div><div style="display:flex;gap:8px;justify-content:center"><input id="ng-in" type="number" min="1" max="50" style="width:120px;padding:10px;border:2px solid #CBD5E1;border-radius:14px;font-size:18px;text-align:center;outline:none"><button onclick="ngGuess()" style="border:0;border-radius:14px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;font-weight:800;padding:10px 18px;cursor:pointer;box-shadow:0 6px 14px rgba(37,99,235,.3)">अनुमान</button></div><div style="text-align:center;margin-top:12px;display:flex;justify-content:center;gap:6px">${[1,2,3,4,5,6].map(i=>`<span style="width:12px;height:12px;border-radius:50%;background:${i<=_gm.n?'#EA580C':'#E2E8F0'};transition:background .3s"></span>`).join('')}</div>`;
+  const inp=document.getElementById('ng-in');
+  if(fx==='bad'&&inp){inp.style.animation='ngShake .5s';inp.focus();}
+  if(fx==='win'&&inp)inp.style.animation='ngGlow 1.4s ease-in-out infinite';
+}
+function ngGuess(){
+  const inp=document.getElementById('ng-in');const v=Number(inp.value);
+  if(!(v>=1&&v<=50)){inp.style.animation='ngShake .5s';toast('१-५० बीचको नम्बर हाल्नुस्',false);return;}
+  _gm.n++;
+  if(v===_gm.t){addGamePts(10).then(x=>x&&toast('+'+x+' अंक ⭐'));ngDraw(`🎉 सही! नम्बर ${_gm.t} थियो (${_gm.n} प्रयासमा)`,'win');confettiBurst(70);return;}
+  if(_gm.n>=6){ngDraw(`सकियो! सही नम्बर ${_gm.t} थियो`,'bad');return;}
+  ngDraw((v<_gm.t?'⬆️ माथि':'⬇️ तल')+' — फेरि प्रयास गर्नुस्','bad');
+}
+// ══ POINTS, MONTHLY MILESTONES, SPIN WHEEL, 777 SLOT ══
+const MS_LIST=[{p:100,s:1},{p:200,s:2},{p:300,s:3},{p:500,s:5}];
+const PRIZES=[{v:0.01,l:'Rs.0.01'},{v:0.1,l:'Rs.0.1'},{v:1,l:'Rs.1'},{v:0,l:'फेरि प्रयास'},{v:5,l:'Rs.5'},{v:0,l:'फेरि प्रयास'}];
+const WHEEL_COL=['#EF4444','#F97316','#FACC15','#22C55E','#3B82F6','#A855F7','#EC4899'];
+function spinsTotal(p){let t=0;MS_LIST.forEach(m=>{if(p>=m.p)t=m.s;});return t;}
+async function addGamePts(n){
+  const m=todStr().slice(0,7),dk='d_'+todStr();
+  const ref=db.collection('points').doc(m+'_'+ME);
+  const s=await ref.get();const x=s.exists?s.data():{};
+  const used=Number(x[dk]||0);const add=Math.max(0,Math.min(n,40-used));
+  if(!add)return 0;
+  await ref.set({player:ME,month:m,[dk]:used+add,games:firebase.firestore.FieldValue.increment(add)},{merge:true});
+  return add;
+}
+async function gmPts(){
+  const m=todStr().slice(0,7);
+  const d=await db.collection('points').doc(m+'_'+ME).get();const x=d.exists?d.data():{};
+  const quiz=(await dGet('quiz',['player','==',ME])).filter(r=>String(r.date||'').startsWith(m)).reduce((s,r)=>s+Number(r.total||0),0);
+  const games=Number(x.games||0);
+  return{m,x,games,quiz,pts:games+quiz,spinsUsed:Number(x.spinsUsed||0)};
+}
+async function fillPtHead(){
+  const el=document.getElementById('pt-head');if(!el)return;
+  const g=await gmPts();const max=500;const pct=Math.min(100,Math.round(g.pts/max*100));
+  const left=spinsTotal(g.pts)-g.spinsUsed;
+  el.innerHTML=`<div style="background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:12px;opacity:.85">यो महिनाको अंक</div><div style="font-size:12px;opacity:.85">लक्ष्य ${max}</div></div>
+    <div style="font-size:30px;font-weight:900;margin:2px 0 8px">⭐ ${g.pts}</div>
+    <div style="height:10px;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#FACC15,#F97316);border-radius:10px;transition:width .8s"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;opacity:.9">${MS_LIST.map(m=>`<span style="${g.pts>=m.p?'color:#FDE68A;font-weight:800':''}">${m.p}</span>`).join('')}</div>
+    <div style="margin-top:10px;font-size:13px">🎡 उपलब्ध स्पिन: <b>${Math.max(0,left)}</b></div>
+  </div>`;
+}
+let _spinning=false;
+let _wAng=0,_wRaf=null,_wSpeed=0.5;
+function wheelIdle(){
+  if(_wRaf)cancelAnimationFrame(_wRaf);
+  const step=()=>{
+    const w=document.getElementById('wheel');if(!w){_wRaf=null;return;}
+    if(!_spinning){_wAng=(_wAng+_wSpeed)%360;w.style.transform='rotate('+_wAng+'deg)';}
+    _wRaf=requestAnimationFrame(step);
+  };
+  _wRaf=requestAnimationFrame(step);
+}
+function wheelLand(target,dur,cb){
+  const from=_wAng,delta=((target-(from%360))+360)%360+360*4,t0=performance.now();
+  _spinning=true;
+  const f=now=>{
+    const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+    _wAng=from+delta*e;const w=document.getElementById('wheel');if(w)w.style.transform='rotate('+_wAng+'deg)';
+    if(k<1)requestAnimationFrame(f);else{_spinning=false;cb();}
+  };
+  requestAnimationFrame(f);
+}
+function spinInit(){
+  _gm={g:'sp'};
+  document.getElementById('gm-play').innerHTML=`<div id="pt-head"></div><div style="display:flex;justify-content:center;position:relative;margin:6px 0 10px"><div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #0F172A;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))"></div><div id="wheel" style="position:relative;width:250px;height:250px;border-radius:50%;background:conic-gradient(${WHEEL_COL.map((c,i)=>c+' '+(i*360/PRIZES.length)+'deg '+((i+1)*360/PRIZES.length)+'deg').join(',')});box-shadow:0 10px 26px rgba(0,0,0,.2);border:6px solid #fff">${PRIZES.map((p,i)=>`<div style="position:absolute;left:50%;top:50%;width:70px;margin-left:-35px;margin-top:-9px;text-align:center;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);transform:rotate(${i*360/PRIZES.length+360/(2*PRIZES.length)}deg) translateY(-86px)">${p.l}</div>`).join('')}</div></div><div id="spin-msg" style="text-align:center;font-size:15px;font-weight:800;min-height:24px"></div><div style="text-align:center;margin-top:8px"><button id="spin-btn" onclick="spinGo()" style="border:0;border-radius:14px;background:linear-gradient(135deg,#EA580C,#C2410C);color:#fff;font-size:16px;font-weight:900;padding:12px 26px;cursor:pointer;box-shadow:0 8px 18px rgba(234,88,12,.35)">🎡 स्पिन गर्नुस्</button></div><div style="font-size:12px;color:#64748B;text-align:center;margin-top:8px">इनाम: ${PRIZES.map(p=>p.l).join(' · ')}</div><div id="prize-hist" style="margin-top:16px"></div>`;
+  wheelIdle();fillPtHead();loadPrizeHist();
+}
+function spinPick(){return Math.floor(Math.random()*PRIZES.length);}
+async function spinGo(){
+  if(_spinning)return;
+  const g=await gmPts();const left=spinsTotal(g.pts)-g.spinsUsed;
+  if(left<=0){document.getElementById('spin-msg').textContent='स्पिन छैन। महिनाको लक्ष्य पुर्‍याउनुस् (१०० अंकदेखि)';return;}
+  const btn=document.getElementById('spin-btn');btn.disabled=true;
+  document.getElementById('spin-msg').textContent='घुम्दैछ…';
+  const i=spinPick(),slice=360/PRIZES.length,center=i*slice+slice/2;
+  wheelLand((360-center)%360,3500,async()=>{
+    const v=PRIZES[i].v;
+    if(v===0){document.getElementById('spin-msg').textContent='🔄 फेरि प्रयास! फेरि घुमाउनुस्';btn.disabled=false;return;}
+    if(v>0)await dAdd('prizes',{player:ME,month:g.m,amount:v,date:todStr(),bs_date:bsToday(),status:'बाँकी'});
+    await db.collection('points').doc(g.m+'_'+ME).set({player:ME,month:g.m,spinsUsed:firebase.firestore.FieldValue.increment(1)},{merge:true});
+    document.getElementById('spin-msg').textContent=v>0?`🎉 Rs.${v} जित्नुभयो!`:'फेरि प्रयास गर्नुस्';
+    confettiBurst(50);btn.disabled=false;
+    fillPtHead();loadPrizeHist();
+  });
+}
+async function loadPrizeHist(){
+  const el=document.getElementById('prize-hist');if(!el)return;
+  const rows=(await dGet('prizes',['player','==',ME])).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,15);
+  el.innerHTML=`<div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:6px">🏆 मेरा इनाम</div>`+(rows.length?rows.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #EEF1F6;font-size:13px"><span>${_e(r.bs_date||r.date)} · <b>Rs.${r.amount}</b></span><span>${r.status==='दिइयो'?'✅ दिइयो':`<span style="color:#EA580C;font-weight:700">बाँकी</span>`}${isSubein()&&r.status!=='दिइयो'?` <button onclick="markPaid('${r.id}')" style="border:0;border-radius:8px;background:#ECFDF5;color:#15803D;font-size:11px;font-weight:700;padding:3px 8px;cursor:pointer">दिइयो</button>`:''}</span></div>`).join(''):'<div style="font-size:12px;color:#94A3B8">अहिले इनाम छैन</div>');
+}
+async function markPaid(id){await dUp('prizes',id,{status:'दिइयो'});toast('चिन्ह लगाइयो ✓');loadPrizeHist();}
+function slotInit(){
+  _gm={g:'sl'};
+  document.getElementById('gm-play').innerHTML=`<div id="pt-head"></div><div style="text-align:center;font-size:14px;font-weight:800;margin:6px 0 10px">🎰 777 — दिनमा एक पटक निःशुल्क</div><div style="display:flex;gap:10px;justify-content:center"><div class="sl-r" id="r1" style="width:76px;height:86px;border-radius:16px;background:#0F172A;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center">7️⃣</div><div class="sl-r" id="r2" style="width:76px;height:86px;border-radius:16px;background:#0F172A;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center">7️⃣</div><div class="sl-r" id="r3" style="width:76px;height:86px;border-radius:16px;background:#0F172A;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center">7️⃣</div></div><div id="sl-msg" style="text-align:center;font-size:15px;font-weight:800;margin:12px 0;min-height:24px"></div><div style="text-align:center"><button id="sl-btn" onclick="slotGo()" style="border:0;border-radius:14px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-size:16px;font-weight:900;padding:12px 26px;cursor:pointer">🎰 खेल्नुस्</button></div><div style="font-size:12px;color:#64748B;text-align:center;margin-top:8px">777 = Rs.20 · तीन उस्तै = Rs.5 · दुई उस्तै = Rs.2</div>`;
+  fillPtHead();
+}
+async function slotGo(){
+  const m=todStr().slice(0,7),dk='slot_'+todStr();
+  const ref=db.collection('points').doc(m+'_'+ME);const s=await ref.get();
+  if(s.exists&&s.data()[dk]){document.getElementById('sl-msg').textContent='आजको निःशुल्क खेल सकियो, भोलि फेरि आउनुस्';return;}
+  document.getElementById('sl-btn').disabled=true;
+  const sym=['7️⃣','🍒','🔔','⭐','🍋','🍀'];const out=[0,0,0].map(()=>sym[Math.floor(Math.random()*sym.length)]);
+  const reels=['r1','r2','r3'];reels.forEach(id=>{const el=document.getElementById(id);if(el)el.style.animation='ngShake .3s infinite';});
+  let t=0;
+  const iv=setInterval(()=>{reels.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=sym[Math.floor(Math.random()*sym.length)];});t++;
+    if(t>12){clearInterval(iv);reels.forEach((id,i)=>{const el=document.getElementById(id);if(el){el.textContent=out[i];el.style.animation='ngPop .5s both';}});finish();}},90);
+  async function finish(){
+    await ref.set({player:ME,month:m,[dk]:true},{merge:true});
+    let prize=0;
+    if(out[0]===out[1]&&out[1]===out[2])prize=out[0]==='7️⃣'?20:5;
+    else if(out[0]===out[1]||out[1]===out[2]||out[0]===out[2])prize=2;
+    if(prize){await dAdd('prizes',{player:ME,month:m,amount:prize,date:todStr(),bs_date:bsToday(),status:'बाँकी'});confettiBurst(40);}
+    document.getElementById('sl-msg').textContent=prize?`🎉 Rs.${prize} जित्नुभयो!`:'अर्को पटक प्रयास गर्नुस्';
+    loadPrizeHist();
+  }
+}
 function dialStart(e){
   dialStartX=e.touches[0].clientX;
   dialDragging=false;
@@ -5098,6 +5310,12 @@ async function saveExtraIncome(){
 async function doSt(st){
   const id=document.getElementById('st-id').value;
   const d={status:st};
+  const curS=(await db.collection('sites').doc(id).get()).data()||{};
+  if(st==='completed'&&!curS.cleared_at){
+    const sd=curS.start_date?new Date(curS.start_date):null;
+    d.cleared_at=todStr();d.cleared_bs=bsToday();
+    d.cleared_days=sd?Math.max(1,Math.round((new Date(todStr())-sd)/86400000)+1):0;
+  }
 
   // Block completion if unclaimed expenses exist
   if(st==='completed'){
