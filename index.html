@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#4F46E5">
+<meta name="theme-color" content="#EA580C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="अनुग्रह">
@@ -712,6 +712,79 @@ select.fi option{background:#fff}
 
 @keyframes ttPop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes ttPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+/* ══ CLEAN WHITE THEME (readable text, no faint colours) ══ */
+body{background:#F4F6FA!important;color:#0F172A!important}
+.hero-bar{background:#FFFFFF!important;color:#0F172A!important;box-shadow:0 2px 14px rgba(15,23,42,.07)}
+.hero-bar::before,.hero-bar::after,.hero-bar .hero-orb{display:none!important}
+.hero-bar *{text-shadow:none!important}
+.hero-bar [style*="color:#fff"]{color:#0F172A!important}
+.hero-bar [style*="rgba(255,255,255"]{color:#475569!important;background:#F8FAFC!important;border-color:#E2E8F0!important}
+.hero-bar [style*="#6EE7B7"]{color:#15803D!important}
+.hero-bar [style*="#A78BFA"]{color:#6D28D9!important}
+.hero-bar [style*="#FCD34D"]{color:#B45309!important}
+[style*="color:var(--g)"],[style*="color:#16A34A"],[style*="color: var(--g)"]{color:#15803D!important}
+[style*="color:var(--r)"],[style*="color:#E11D48"],[style*="color: var(--r)"]{color:#B91C1C!important}
+[style*="color:var(--a)"]{color:#B45309!important}
+[style*="color:var(--gr400)"]{color:#64748B!important}
+[style*="color:var(--gr500)"]{color:#475569!important}
+.ic,.site-card,.wc,.sc-compact,#nav{background:#FFFFFF!important}
+#nav{border-top:1px solid #E2E8F0!important;box-shadow:0 -2px 12px rgba(15,23,42,.05)!important}
+.ni{color:#64748B!important}
+.ni.on{color:#EA580C!important}
+.plain-top{background:#FFFFFF!important;color:#0F172A!important;border-bottom:1px solid #E2E8F0!important}
+.fi{background:#FFFFFF!important;color:#0F172A!important;border:1.5px solid #CBD5E1!important}
+.pt-t{color:#0F172A!important}
+
+/* ══ PAGE TRANSITION (smooth slide-in when a tab opens) ══ */
+@keyframes pgSlideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+.page.on{animation:pgSlideIn .28s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}}
+
+/* ══ PREMIUM POLISH (CSS only, no logic change) ══ */
+html{scroll-behavior:smooth}
+body{overscroll-behavior-y:none}
+button,.ni,.fil,.qb,.wc-hd{transition:transform .15s ease,box-shadow .2s ease,background .2s ease;-webkit-user-select:none;user-select:none}
+button:active,.ni:active,.fil:active{transform:scale(.97)}
+.n{font-variant-numeric:tabular-nums}
+.ic,.site-card,.wc,.sc-compact{box-shadow:0 1px 3px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.06)!important}
+.plain-top{padding-bottom:14px}
+
+/* ══ PROFILE PICTURE: round ══ */
+#hb-av,.hb-avatar{border-radius:50%!important;width:46px!important;height:46px!important;overflow:hidden;flex-shrink:0}
+#hb-av img,.hb-avatar img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}
+/* ══ SLIDES: smaller ══ */
+#dash-banner [style*="min-height:150px"]{min-height:96px!important;padding:10px 12px!important}
+#dash-banner [style*="padding:5px 0"]{padding:3px 0!important}
+#dash-banner [style*="font-size:13px;font-weight:800"]{font-size:12px!important;margin-bottom:4px!important}
+
+/* ══ THEME: plain white + Asian Paints purple & orange ══ */
+:root{
+  --ind:#F26B21;--ind-d:#D9561A;--ind-l:#FFF2EA;--ind-b:#FBC9A8;
+  --pur:#5B2A86;--purl:#F3EEF9;
+  --bg:#FFFFFF;--w:#FFFFFF;--gr50:#FFFFFF;--gr100:#F4F1F8;--gr200:#E6E0EF;
+  --gr900:#1E1B2E;--gr800:#2A2540;--gr700:#3D3757;--gr600:#55506A;--gr500:#6E6884;--gr400:#9A95AC;
+  --shl:0 8px 24px rgba(91,42,134,.12);
+}
+html,body{background:#FFFFFF!important;color:var(--gr900)}
+.plain-top,.topbar,.ph,.hero{background:#FFFFFF!important}
+.ph,.hero,.topbar{border-bottom:1px solid #E6E0EF!important}
+.ph h1,.hero-amt,.pt-t{color:var(--pur)!important}
+#nav{background:#FFFFFF!important;border-top:1px solid #E6E0EF!important;box-shadow:0 -2px 12px rgba(91,42,134,.06)!important}
+.ni.on,.ni.on .ni-l{color:var(--ind)!important}
+.ni:not(.on){color:#6E6884}
+.card,.wc,.site-card,.mc,.lc,.sc-compact{background:#FFFFFF!important;border:1px solid #E6E0EF!important;box-shadow:0 1px 3px rgba(91,42,134,.05),0 6px 18px rgba(91,42,134,.06)!important}
+.btn-p,.btnPrimary,.bp{background:linear-gradient(135deg,#F26B21,#D9561A)!important;color:#FFFFFF!important;box-shadow:0 6px 16px rgba(242,107,33,.30)!important}
+.btn-b,.btn-ghost{background:#FFFFFF!important;color:var(--pur)!important;border:1px solid #D9CFEA!important}
+.fil.on,.tab.on,.dtab.on{background:var(--pur)!important;color:#FFFFFF!important}
+.fi,input,select,textarea{background:#FFFFFF!important;border:1.5px solid #D9CFEA!important;color:var(--gr900)!important}
+.fi:focus{border-color:var(--ind)!important;box-shadow:0 0 0 3px rgba(242,107,33,.15)!important}
+
+/* ══ FIX: every site card is tappable (no hidden layer above the first cards) ══ */
+#s-list{position:relative;z-index:1;isolation:isolate}
+#s-list>*{position:relative;z-index:1;pointer-events:auto}
+#s-list .sc-compact,#s-list .site-card,#s-list [onclick*="openDet"]{pointer-events:auto!important;cursor:pointer}
+#s-list>*:empty{display:none}
 </style>
 <style id="fs-scale">
 /* bigger fonts everywhere */
@@ -1088,7 +1161,7 @@ body{font-size:17.5px!important}
     <!-- Compact earning + stats row -->
     <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:16px;padding:12px 16px;border:1px solid rgba(255,255,255,.08);cursor:pointer" onclick="openMyActivity()">
       <div>
-        <div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">मेरो कमाइ</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">मेरो कमाइ <button id="earn-eye" onclick="toggleEarnHide()" style="border:0;border-radius:8px;background:#FFF7ED;color:#EA580C;font-size:11px;padding:2px 7px;margin-left:4px;cursor:pointer">👁</button></div>
         <div style="display:flex;align-items:baseline;gap:4px">
           <span style="font-size:12px;color:rgba(249,115,22,.7);font-weight:700">रु.</span>
           <span class="n" id="h-my-wage" style="font-size:32px;font-weight:900;color:#fff;letter-spacing:-2px;line-height:1">0</span>
@@ -1916,7 +1989,7 @@ async function doLogin(){
 }
 document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 function doLogout(){
-  if(!confirm('Logout?'))return;
+  if(!confirm('बाहिर निस्कने?'))return;
   ME=null;localStorage.removeItem('anm');
   document.getElementById('nav').style.display='none';
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
@@ -2016,7 +2089,7 @@ async function savePW(){
 }
 
 // ══ BS DATE (Bulletproof local date fix) ══
-const BSY={2080:[31,32,31,32,31,30,30,30,29,29,30,31],2081:[31,31,32,32,31,30,30,29,30,29,30,30],2082:[31,31,32,32,31,30,30,30,29,30,30,30],2083:[31,31,32,31,31,31,30,29,29,30,30,30],2084:[31,31,32,32,31,30,30,29,30,30,29,31],2085:[30,32,31,32,31,30,30,30,29,30,30,30]};
+const BSY={2080:[31,32,31,32,31,30,30,30,29,29,30,31],2081:[31,31,32,32,31,30,30,29,30,29,30,30],2082:[31,31,32,32,31,30,30,30,29,30,30,30],2083:[31,31,32,31,31,31,30,30,29,30,30,30],2084:[31,31,32,32,31,30,30,29,30,30,29,31],2085:[30,32,31,32,31,30,30,30,29,30,30,30]};
 const NM=['बैशाख','जेठ','असार','साउन','भदौ','असोज','कार्तिक','मंसिर','पुष','माघ','फागुन','चैत'];
 const NMS=['बै','जे','अ','सा','भ','अ','का','मं','पु','मा','फा','चै'];
 // Reference: Baisakh 1, 2082 = April 13, 2025 LOCAL
@@ -2593,6 +2666,26 @@ function openDet(id){
   document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('on'));document.querySelectorAll('.dtab')[0].classList.add('on');
   CDT='ov';document.getElementById('det').classList.add('open');document.getElementById('nav').style.display='none';loadDT('ov');
 }
+
+// Newly added sites: make sure the site list is fresh before opening the detail page
+(function(){
+  const orig=openDet;
+  window.openDet=async function(id){
+    if(!SITES.find(x=>x.id===id)){
+      try{const sn=await db.collection('sites').get();SITES=sn.docs.map(d=>({id:d.id,...d.data()}));}catch(e){}
+    }
+    return orig(id);
+  };
+})();
+
+// Show the real error on screen (instead of a silent blank) when the site overview fails
+(function(){
+  const orig=loadOv;
+  window.loadOv=async function(){
+    try{ return await orig.apply(this,arguments); }
+    catch(e){ console.error(e); toast('त्रुटि: '+(e&&e.message?e.message:String(e)),false); }
+  };
+})();
 function closeDet(){document.getElementById('det').classList.remove('open');document.getElementById('nav').style.display='flex';}
 function dTab(t,btn){document.querySelectorAll('.dtab').forEach(x=>x.classList.remove('on'));btn.classList.add('on');CDT=t;loadDT(t);}
 function loadDT(t){if(t==='ov')loadOv();else if(t==='pay')loadPays();else if(t==='wg')loadWages();else if(t==='ex')loadSEx();else if(t==='at')loadSAtt();}
@@ -4661,6 +4754,12 @@ function hangGuess(c){
   hangDraw();
 }
 
+
+function toggleEarnHide(){
+  const el=document.getElementById('h-my-wage'),b=document.getElementById('earn-eye');if(!el)return;
+  if(el.dataset.hid==='1'){el.textContent=el.dataset.real||el.textContent;el.dataset.hid='0';if(b)b.textContent='👁';}
+  else{el.dataset.real=el.textContent;el.textContent='xxxx';el.dataset.hid='1';if(b)b.textContent='🙈';}
+}
 function dialStart(e){
   dialStartX=e.touches[0].clientX;
   dialDragging=false;
@@ -6121,23 +6220,17 @@ async function loadNotif(){
     const glassBg=isUnread?(glassMap[n.type]||'rgba(249,115,22,.06)'):'transparent';
     const glassBorder=isUnread?(borderMap[n.type]||'rgba(249,115,22,.15)'):'var(--gr100)';
     const accentColor={attendance:'#16A34A',payment:'#16A34A',expense:'#E11D48',advance:'#D97706',withdrawal:'#7C3AED',worker:'#B45309',material:'#1D4ED8',site:'#EA580C',extra_income:'#EA580C'}[n.type]||'var(--ind)';
-    return`<div style="animation:fadeSlideUp .2s ease ${i*.04}s both;
-      background:var(--w);border-radius:16px;margin-bottom:10px;
-      box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;
-      border:1px solid ${isUnread?'var(--gr200)':'var(--gr100)'}">
-      <div style="height:3px;background:${accentColor}"></div>
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px">
-        <div style="width:38px;height:38px;border-radius:12px;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${c.icon}</div>
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;justify-content:space-between;margin-bottom:2px">
-            <span style="font-size:10px;font-weight:800;color:${accentColor};text-transform:uppercase;letter-spacing:.5px">${c.label}</span>
-            <span style="font-size:10px;color:var(--gr400)">${n.bs_date||n.date||''}</span>
-          </div>
-          <div style="font-size:13px;font-weight:${isUnread?700:500};color:var(--gr900);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${main}</div>
-          ${rest.length?`<div style="font-size:11px;color:var(--gr400);margin-top:1px">${rest.join(' · ')}</div>`:''}
+    return`<div style="animation:fadeSlideUp .25s ease ${i*.04}s both;display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:10px;background:#FFFFFF;border-radius:18px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.06);border:1px solid #EEF2F7;position:relative">
+      ${isUnread?`<span style="position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:${accentColor}"></span>`:''}
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span style="font-size:11px;font-weight:800;color:${accentColor};letter-spacing:.3px">${c.label}</span>
+          <span style="font-size:11px;color:#94A3B8;white-space:nowrap">${n.bs_date||n.date||''}</span>
         </div>
-        ${isUnread?`<div style="width:8px;height:8px;border-radius:50%;background:${accentColor};flex-shrink:0"></div>`:''}
+        <div style="font-size:14px;font-weight:${isUnread?800:600};color:#0F172A;line-height:1.45;margin-top:3px">${main}</div>
+        ${rest.length?`<div style="font-size:12px;color:#64748B;margin-top:2px">${rest.join(' · ')}</div>`:''}
       </div>
+      ${isUnread?`<span style="width:8px;height:8px;border-radius:50%;background:${accentColor};flex-shrink:0"></span>`:''}
     </div>`;
   }).join('');
   // Mark all as read AFTER rendering (so unread dots show first)
