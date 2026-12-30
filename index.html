@@ -2677,6 +2677,46 @@ function openDet(id){
   const o=window.navigate;
   if(typeof o==='function'){window.navigate=function(){const r=o.apply(this,arguments);setTimeout(xmasBanner,300);return r;};}
 })();
+// ══ Permission toggle: when ON, only SUBEIN (admin) can enter / edit / delete; others read only ══
+(function(){
+  const isAdm=()=>String(ME||'').toUpperCase()==='SUBEIN';
+  window._roMode=false;
+  db.collection('settings').doc('perm').onSnapshot(d=>{ window._roMode=!!(d.exists&&d.data().readOnly); },()=>{});
+  function blockedNow(){
+    if(!window._roMode||isAdm())return false;
+    toast('तपाईंलाई edit / entry गर्ने अनुमति छैन। केवल हेर्न सक्नुहुन्छ।','error');
+    return true;
+  }
+  const DR=firebase.firestore.DocumentReference.prototype;
+  const CR=firebase.firestore.CollectionReference.prototype;
+  ['set','update','delete'].forEach(m=>{
+    const o=DR[m];
+    DR[m]=function(){ if(blockedNow())return Promise.reject(new Error('read-only')); return o.apply(this,arguments); };
+  });
+  const oAdd=CR.add;
+  CR.add=function(){ if(blockedNow())return Promise.reject(new Error('read-only')); return oAdd.apply(this,arguments); };
+  // admin-only switch on the Profile page
+  window.togglePermCard=async function(){
+    if(!isAdm())return;
+    const d=await db.collection('settings').doc('perm').get();
+    const cur=!!(d.exists&&d.data().readOnly);
+    await db.collection('settings').doc('perm').set({readOnly:!cur},{merge:true});
+    toast(!cur?'सदस्य केवल हेर्न सक्ने भयो ✓':'सदस्यले edit/entry गर्न सक्ने भयो ✓');
+    renderPermCard();
+  };
+  window.renderPermCard=async function(){
+    const home=document.getElementById('perm-card-pg-home'); if(home)home.remove();
+    if(!isAdm()){ const r0=document.getElementById('perm-row'); if(r0)r0.remove(); return; }
+    const pg=document.getElementById('pg-profile'); if(!pg)return;
+    let on=false; try{const d=await db.collection('settings').doc('perm').get();on=!!(d.exists&&d.data().readOnly);}catch(e){}
+    let row=document.getElementById('perm-row');
+    if(!row){row=document.createElement('div');row.id='perm-row';row.style.cssText='margin:10px 16px;display:flex;justify-content:flex-end';const lo=pg.querySelector('[onclick="doLogout()"]');if(lo&&lo.parentNode)lo.parentNode.insertBefore(row,lo);else pg.appendChild(row);}
+    row.innerHTML='<button onclick="togglePermCard()" style="border:0;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:800;color:#fff;cursor:pointer;background:'+(on?'#DC2626':'#16A34A')+'">'+(on?'Hide':'Show')+'</button>';
+  };
+  const o=window.go;
+  window.go=function(p){ const r=o.apply(this,arguments); setTimeout(renderPermCard,600); return r; };
+  setTimeout(renderPermCard,1500);
+})();
 function closeDet(){document.getElementById('det').classList.remove('open');document.getElementById('nav').style.display='flex';}
 function dTab(t,btn){document.querySelectorAll('.dtab').forEach(x=>x.classList.remove('on'));btn.classList.add('on');CDT=t;loadDT(t);}
 function loadDT(t){if(t==='ov')loadOv();else if(t==='pay')loadPays();else if(t==='wg')loadWages();else if(t==='ex')loadSEx();else if(t==='at')loadSAtt();}
